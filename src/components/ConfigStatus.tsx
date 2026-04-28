@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, CircleDashed } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import React from "react";
 
 type ConfigStatusProps = {
@@ -13,6 +13,7 @@ export function ConfigStatus({
   lmStudioModel,
 }: ConfigStatusProps) {
   const modelReady = Boolean(lmStudioModel);
+  const lmStudioReady = Boolean(lmStudioBaseUrl) && modelReady;
 
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-400">
@@ -25,7 +26,11 @@ export function ConfigStatus({
         YouTube API 키 {youtubeApiKeyReady ? "준비됨" : "필요함"}
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <CircleDashed className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
+        {lmStudioReady ? (
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#22c55e]" aria-hidden="true" />
+        ) : (
+          <AlertTriangle className="h-3.5 w-3.5 text-[#f59e0b]" aria-hidden="true" />
+        )}
         LM Studio: {lmStudioBaseUrl ? `${lmStudioBaseUrl} 사용` : "기본값 사용"}
       </span>
       <span className="inline-flex items-center gap-1.5">

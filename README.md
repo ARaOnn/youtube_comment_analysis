@@ -18,6 +18,14 @@ NEXT_PUBLIC_LM_STUDIO_MODEL=your_loaded_model_id
 
 LM Studio에서 Local Server를 실행하고 OpenAI-compatible endpoint가 `http://localhost:1234/v1`로 열려 있는지 확인합니다. 모델명이 비어 있거나 LM Studio가 응답하지 않으면 앱은 기본 분석 리포트를 표시합니다.
 
+브라우저에서 이 앱이 LM Studio에 직접 요청하므로 CORS 허용이 필요합니다. CLI로 서버를 띄울 때는 다음처럼 실행합니다.
+
+```bash
+lms server start --port 1234 --cors
+```
+
+`--cors`는 로컬 개발 중에만 사용하세요. 켜져 있는 동안 방문한 웹사이트가 로컬 LM Studio 서버에 접근할 수 있습니다.
+
 ## 개발 실행
 
 ```bash

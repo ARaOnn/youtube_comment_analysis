@@ -39,6 +39,8 @@ export async function generateInsightReport(
       body: JSON.stringify({
         model,
         temperature: 0.3,
+        max_tokens: 1600,
+        stream: false,
         messages: [
           {
             role: "system",

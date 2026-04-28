@@ -86,8 +86,12 @@ const ERROR_MESSAGES: Record<AppErrorCode, AppErrorDisplayMessage> = {
   },
   LM_STUDIO_UNAVAILABLE: {
     problem: "LM Studio 연결을 확인해야 합니다.",
-    reason: "로컬 서버가 꺼져 있거나 브라우저에서 localhost 접근이 차단되었을 수 있습니다.",
-    nextActions: ["LM Studio 서버 실행하기", "endpoint 설정 확인하기", "기본 분석으로 먼저 보기"],
+    reason: "로컬 서버가 꺼져 있거나 브라우저 CORS 요청이 허용되지 않았을 수 있습니다.",
+    nextActions: [
+      "LM Studio 서버를 CORS 허용 상태로 실행하기",
+      "endpoint와 모델명 확인하기",
+      "기본 분석으로 먼저 보기",
+    ],
   },
   LM_STUDIO_TIMEOUT: {
     problem: "LM Studio 응답이 오래 걸렸습니다.",
