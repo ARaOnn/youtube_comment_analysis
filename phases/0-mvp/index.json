@@ -16,7 +16,7 @@
       "status": "completed",
       "started_at": "2026-04-29T01:21:15+0900",
       "summary": "핵심 타입, YouTube URL 파서, 오류 메시지 매핑, 최근 리포트 localStorage 유틸 구현",
-      "completed_at": "2026-04-29T01:25:00+0900"
+      "completed_at": "2026-04-29T01:25:31+0900"
     },
     {
       "step": 2,
