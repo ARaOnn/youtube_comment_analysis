@@ -21,7 +21,10 @@
     {
       "step": 2,
       "name": "external-services",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-04-29T01:25:31+0900",
+      "summary": "Implemented browser fetch clients for YouTube comments and LM Studio reports with typed errors and tests.",
+      "completed_at": "2026-04-29T01:29:31+0900"
     },
     {
       "step": 3,
