@@ -7,7 +7,8 @@
       "name": "project-setup",
       "status": "completed",
       "started_at": "2026-04-29T01:13:56+0900",
-      "summary": "Next.js 정적 export 앱 골격과 테스트/스타일 도구 설정 완료"
+      "summary": "Next.js 정적 export 앱 골격과 테스트/스타일 도구 설정 완료",
+      "completed_at": "2026-04-29T01:21:15+0900"
     },
     {
       "step": 1,
