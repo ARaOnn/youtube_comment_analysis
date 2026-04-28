@@ -22,6 +22,7 @@ export async function fetchVideoComments(
   videoId: string,
   limit: CommentLimit,
   signal?: AbortSignal,
+  onProgress?: (fetchedCount: number) => void,
 ): Promise<FetchVideoCommentsResult> {
   const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim();
 
@@ -55,6 +56,8 @@ export async function fetchVideoComments(
           break;
         }
       }
+
+      onProgress?.(comments.size);
 
       pageToken = data.nextPageToken;
       if (!pageToken || comments.size >= limit) {

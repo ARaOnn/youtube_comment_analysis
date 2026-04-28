@@ -22,7 +22,7 @@ export function ConfigStatus({
         ) : (
           <AlertTriangle className="h-3.5 w-3.5 text-[#f59e0b]" aria-hidden="true" />
         )}
-        YouTube API 키: {youtubeApiKeyReady ? "준비됨" : "필요함"}
+        YouTube API 키 {youtubeApiKeyReady ? "준비됨" : "필요함"}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <CircleDashed className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
@@ -34,7 +34,7 @@ export function ConfigStatus({
         ) : (
           <AlertTriangle className="h-3.5 w-3.5 text-[#f59e0b]" aria-hidden="true" />
         )}
-        모델명: {modelReady ? lmStudioModel : "fallback 가능"}
+        모델명 {modelReady ? lmStudioModel : "fallback 가능"}
       </span>
     </div>
   );

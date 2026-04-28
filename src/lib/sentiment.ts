@@ -10,14 +10,13 @@ const POSITIVE_KEYWORDS = [
   "좋",
   "최고",
   "유익",
-  "도움",
-  "깔끔",
-  "재밌",
   "감사",
-  "기대",
   "공감",
-  "완벽",
   "추천",
+  "재밌",
+  "도움",
+  "기대",
+  "명확",
   "great",
   "good",
   "helpful",
@@ -37,12 +36,11 @@ const NEGATIVE_KEYWORDS = [
   "싫",
   "불편",
   "지루",
-  "실망",
+  "오해",
   "문제",
   "화나",
   "최악",
-  "틀렸",
-  "헷갈",
+  "부족",
   "bad",
   "boring",
   "confusing",
@@ -54,8 +52,8 @@ const NEGATIVE_KEYWORDS = [
   "issue",
 ];
 
-const POSITIVE_EMOJI = ["👍", "🔥", "❤️", "❤", "😍", "😊", "👏", "🙌", "✨", "😄"];
-const NEGATIVE_EMOJI = ["👎", "😡", "😠", "🤬", "😞", "😢", "💢"];
+const POSITIVE_EMOJI = ["👍", "👏", "🔥", "❤", "😊", "😁", "😍", "🙏"];
+const NEGATIVE_EMOJI = ["👎", "😡", "😠", "😢", "😭", "🤔"];
 
 type KeywordMatch = {
   count: number;
@@ -137,7 +135,9 @@ export function calculateAnalysisStats({
   }
 
   if (fetchedCount < requestedCount) {
-    warnings.push(`요청 ${requestedCount}개 중 ${fetchedCount}개만 수집되어 가능한 범위에서 분석했습니다.`);
+    warnings.push(
+      `요청 ${requestedCount}개 중 ${fetchedCount}개만 수집되어 가능한 범위에서 분석했습니다.`,
+    );
   }
 
   if (fallback) {

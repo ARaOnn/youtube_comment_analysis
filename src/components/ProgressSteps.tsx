@@ -31,7 +31,7 @@ function getCurrentStep(state: AnalysisState): StepKey | null {
 function getStatusLabel(state: AnalysisState): string {
   switch (state.status) {
     case "idle":
-      return "분석을 시작하면 단계별 진행 상황이 표시됩니다.";
+      return "분석을 시작하면 단계별 진행 상황을 표시합니다.";
     case "validating":
       return "URL을 확인하는 중";
     case "fetching-comments":

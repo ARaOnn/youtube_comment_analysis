@@ -12,7 +12,7 @@ describe("ReportDashboard", () => {
     const actionHeading = screen.getByRole("heading", { name: "다음 액션" });
     const sentimentHeading = screen.getByRole("heading", { name: "기초 감성 비율" });
 
-    expect(screen.getByText(/기본 분석으로 먼저 보여드려요/)).toBeInTheDocument();
+    expect(screen.getByText(/AI 상세 분석 대신 기본 분석/)).toBeInTheDocument();
     expect(actionHeading.compareDocumentPosition(sentimentHeading)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );

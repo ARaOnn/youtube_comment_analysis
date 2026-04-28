@@ -42,7 +42,7 @@ function ListSection({ title, items }: { title: string; items: string[] }) {
     <section className="rounded-lg border border-[#2a3038] bg-[#161a1f] p-5">
       <h3 className="text-base font-semibold text-zinc-100">{title}</h3>
       <ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300">
-        {items.slice(0, 3).map((item) => (
+        {items.slice(0, 4).map((item) => (
           <li key={item} className="break-words">
             {item}
           </li>
@@ -52,8 +52,23 @@ function ListSection({ title, items }: { title: string; items: string[] }) {
   );
 }
 
+function DetailList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
+      <ul className="mt-2 space-y-2 text-sm leading-relaxed text-zinc-300">
+        {items.slice(0, 5).map((item) => (
+          <li key={item} className="break-words">
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function ReportDashboard({ report }: ReportDashboardProps) {
-  const warnings = [...report.warningMessages, ...report.stats.warnings];
+  const warnings = Array.from(new Set([...report.warningMessages, ...report.stats.warnings]));
 
   return (
     <div className="space-y-4">
@@ -62,7 +77,8 @@ export function ReportDashboard({ report }: ReportDashboardProps) {
           <div className="flex gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#f59e0b]" aria-hidden="true" />
             <p>
-              기본 분석으로 먼저 보여드려요. LM Studio 설정을 확인하면 다음 분석에서 AI 상세 리포트를 다시 시도할 수 있습니다.
+              AI 상세 분석 대신 기본 분석으로 먼저 보여드려요. LM Studio 서버, endpoint,
+              모델명을 확인하면 다음 분석에서 AI 리포트를 다시 시도할 수 있습니다.
             </p>
           </div>
         </div>
@@ -80,6 +96,17 @@ export function ReportDashboard({ report }: ReportDashboardProps) {
           신뢰도 참고: {report.stats.confidenceLevel} · {report.report.audienceMood}
         </p>
       </section>
+
+      {warnings.length > 0 ? (
+        <section className="rounded-lg border border-[#f59e0b]/40 bg-[#161a1f] p-4">
+          <h2 className="text-sm font-semibold text-zinc-100">확인하고 해석할 점</h2>
+          <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="rounded-lg border border-[#2a3038] bg-[#161a1f] p-5">
         <h2 className="text-base font-semibold text-zinc-100">다음 액션</h2>
@@ -129,8 +156,18 @@ export function ReportDashboard({ report }: ReportDashboardProps) {
 
       <div className="grid gap-4 md:grid-cols-2">
         <ListSection title="근거 댓글" items={report.report.notableComments} />
-        <ListSection title="분석 한계" items={[...report.report.limitations, ...warnings]} />
+        <ListSection title="반복 주제" items={report.report.recurringThemes} />
       </div>
+
+      <details className="rounded-lg border border-[#2a3038] bg-[#161a1f] p-5">
+        <summary className="cursor-pointer text-base font-semibold text-zinc-100">
+          자세히 보기
+        </summary>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <DetailList title="콘텐츠 아이디어" items={report.report.contentIdeas} />
+          <DetailList title="분석 한계" items={[...report.report.limitations, ...warnings]} />
+        </div>
+      </details>
     </div>
   );
 }

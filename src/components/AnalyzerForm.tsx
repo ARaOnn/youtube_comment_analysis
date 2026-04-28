@@ -34,7 +34,7 @@ export function AnalyzerForm({
   const trimmedUrl = url.trim();
   const urlError = touched && trimmedUrl.length === 0 ? "YouTube 영상 URL을 입력하세요." : "";
   const disabledReason = !youtubeApiKeyReady
-    ? "NEXT_PUBLIC_YOUTUBE_API_KEY가 필요해서 분석을 시작할 수 없습니다."
+    ? "NEXT_PUBLIC_YOUTUBE_API_KEY가 필요해서 댓글 수집을 시작할 수 없습니다."
     : "";
   const buttonDisabled = isAnalyzing || !youtubeApiKeyReady;
 

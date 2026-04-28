@@ -25,7 +25,7 @@ function makeComment(
 
 describe("sentiment analysis", () => {
   it("classifies positive, negative, and neutral comments", () => {
-    expect(analyzeCommentSentiment(makeComment("p1", "정말 유익하고 최고였어요")).label).toBe(
+    expect(analyzeCommentSentiment(makeComment("p1", "정말 유익하고 최고예요")).label).toBe(
       "positive",
     );
     expect(analyzeCommentSentiment(makeComment("n1", "소리가 별로고 너무 아쉬워요")).label).toBe(
@@ -37,17 +37,17 @@ describe("sentiment analysis", () => {
   });
 
   it("handles Korean and English keywords", () => {
-    const Korean = analyzeCommentSentiment(makeComment("ko", "설명이 깔끔해서 도움이 됐어요"));
-    const English = analyzeCommentSentiment(makeComment("en", "Great explanation and helpful tips"));
+    const korean = analyzeCommentSentiment(makeComment("ko", "설명이 명확해서 도움이 되었어요"));
+    const english = analyzeCommentSentiment(makeComment("en", "Great explanation and helpful tips"));
 
-    expect(Korean.label).toBe("positive");
-    expect(English.label).toBe("positive");
-    expect(Korean.reasons.length).toBeGreaterThan(0);
-    expect(English.reasons.length).toBeGreaterThan(0);
+    expect(korean.label).toBe("positive");
+    expect(english.label).toBe("positive");
+    expect(korean.reasons.length).toBeGreaterThan(0);
+    expect(english.reasons.length).toBeGreaterThan(0);
   });
 
   it("uses emoji signals for emoji-first comments", () => {
-    expect(analyzeCommentSentiment(makeComment("emoji-positive", "🔥🔥👍")).label).toBe(
+    expect(analyzeCommentSentiment(makeComment("emoji-positive", "👏👏👍")).label).toBe(
       "positive",
     );
     expect(analyzeCommentSentiment(makeComment("emoji-negative", "👎😡")).label).toBe(

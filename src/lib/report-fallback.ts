@@ -18,28 +18,28 @@ export function createFallbackReport({
   const negativeRatio = toPercent(stats.negativeRatio);
 
   return {
-    overallSummary: `기본 분석 기준으로 긍정 ${positiveRatio}, 부정 ${negativeRatio} 반응이 확인됩니다. 단정하기보다 다음 콘텐츠 점검에 참고할 신호로 보세요.`,
+    overallSummary: `기본 분석 기준으로 긍정 ${positiveRatio}, 부정 ${negativeRatio} 반응을 확인했습니다. 단정하기보다 다음 콘텐츠 개선에 참고할 신호로 보세요.`,
     audienceMood: buildAudienceMood(stats),
     strengths: [
-      "반응이 좋은 표현과 주제를 다음 영상에서도 반복할 만합니다.",
+      "반응이 좋은 표현과 주제를 다음 영상에서도 반복해 볼 만합니다.",
       "좋아요가 높은 댓글을 보면 시청자가 가치 있게 본 지점을 먼저 확인할 수 있습니다.",
       "긍정 댓글은 제목, 인트로, 썸네일에서 더 키울 수 있는 강점 후보입니다.",
     ],
     improvements: [
-      "부정 또는 아쉬움 댓글은 전체 여론으로 확대하지 말고 반복되는 표현만 따로 확인하세요.",
+      "부정 또는 아쉬움 댓글은 전체 여론으로 단정하지 말고 반복되는 표현만 따로 확인하세요.",
       "질문형 또는 중립 댓글이 많다면 영상 안에서 다음 단계와 핵심 결론을 더 빨리 제시하세요.",
       "짧은 반응 위주의 댓글은 맥락이 부족하므로 감성 비율보다 대표 댓글 원문을 함께 보세요.",
     ],
     actionItems: [
       "좋아요가 높은 댓글의 표현을 다음 영상 제목이나 인트로 질문에 반영하기",
-      "부정 댓글에서 반복되는 불편 지점을 하나만 골라 다음 영상 초반에 먼저 해소하기",
-      "댓글에서 다시 묻는 주제를 모아 후속 영상의 체크리스트로 만들기",
+      "부정 댓글에서 반복되는 불편 지점을 하나 골라 다음 영상 초반에 먼저 해소하기",
+      "댓글에서 다시 묻는 주제를 모아 후속 영상 체크리스트로 만들기",
     ],
     recurringThemes: buildThemes(stats),
     contentIdeas: [
       "댓글 질문을 모아 짧은 Q&A 형식의 후속 영상 만들기",
-      "좋은 반응을 얻은 구간을 기준으로 같은 포맷의 심화편 기획하기",
-      "아쉬움이 나온 부분을 보완한 before/after 설명형 콘텐츠 만들기",
+      "좋은 반응을 얻은 구간을 기준으로 같은 포맷을 심화해 기획하기",
+      "아쉬움이 나온 부분을 보완한 before/after 설명 콘텐츠 만들기",
     ],
     notableComments: topComments.map((comment) => comment.text),
     limitations: buildLimitations(stats, partialFetch),

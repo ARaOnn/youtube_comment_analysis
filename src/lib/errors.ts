@@ -37,8 +37,12 @@ const ERROR_MESSAGES: Record<AppErrorCode, AppErrorDisplayMessage> = {
   },
   MISSING_YOUTUBE_API_KEY: {
     problem: "YouTube API 키가 필요합니다.",
-    reason: "댓글 수집은 브라우저에서 YouTube Data API를 직접 호출하므로 공개 API 키가 필요합니다.",
-    nextActions: ["NEXT_PUBLIC_YOUTUBE_API_KEY 설정 확인하기", "Google Cloud referrer 제한 확인하기"],
+    reason:
+      "댓글 수집은 브라우저에서 YouTube Data API를 직접 호출하므로 공개 API 키가 필요합니다.",
+    nextActions: [
+      "NEXT_PUBLIC_YOUTUBE_API_KEY 설정 확인하기",
+      "Google Cloud HTTP referrer 제한 확인하기",
+    ],
   },
   YOUTUBE_COMMENTS_DISABLED: {
     problem: "이 영상은 댓글을 가져올 수 없습니다.",
@@ -48,7 +52,7 @@ const ERROR_MESSAGES: Record<AppErrorCode, AppErrorDisplayMessage> = {
   YOUTUBE_FORBIDDEN: {
     problem: "YouTube 댓글 접근 권한을 확인해야 합니다.",
     reason: "API 키 권한, referrer 제한, 영상 접근 상태 중 하나가 맞지 않을 수 있습니다.",
-    nextActions: ["API 키 제한 확인하기", "영상이 공개 상태인지 확인하기", "잠시 후 다시 시도하기"],
+    nextActions: ["API 키 제한 확인하기", "영상이 공개 상태인지 확인하기", "잠시 뒤 다시 시도하기"],
   },
   YOUTUBE_QUOTA_EXCEEDED: {
     problem: "YouTube API quota를 확인해야 합니다.",
@@ -63,7 +67,7 @@ const ERROR_MESSAGES: Record<AppErrorCode, AppErrorDisplayMessage> = {
   YOUTUBE_BAD_REQUEST: {
     problem: "YouTube 요청 형식을 확인해야 합니다.",
     reason: "영상 ID나 요청 파라미터가 YouTube API에서 허용되지 않았습니다.",
-    nextActions: ["URL을 다시 입력하기", "잠시 후 다시 시도하기"],
+    nextActions: ["URL을 다시 입력하기", "잠시 뒤 다시 시도하기"],
   },
   YOUTUBE_NETWORK_ERROR: {
     problem: "YouTube에 연결하지 못했습니다.",
@@ -86,7 +90,7 @@ const ERROR_MESSAGES: Record<AppErrorCode, AppErrorDisplayMessage> = {
     nextActions: ["LM Studio 서버 실행하기", "endpoint 설정 확인하기", "기본 분석으로 먼저 보기"],
   },
   LM_STUDIO_TIMEOUT: {
-    problem: "LM Studio 응답이 오래 걸립니다.",
+    problem: "LM Studio 응답이 오래 걸렸습니다.",
     reason: "로컬 모델 응답이 제한 시간 안에 끝나지 않았습니다.",
     nextActions: ["더 작은 모델로 다시 시도하기", "LM Studio 상태 확인하기", "기본 분석으로 먼저 보기"],
   },
@@ -102,7 +106,7 @@ const ERROR_MESSAGES: Record<AppErrorCode, AppErrorDisplayMessage> = {
   },
   PARTIAL_FETCH_USED: {
     problem: "일부 댓글만 수집해 분석했습니다.",
-    reason: "페이지 단위 댓글 수집 중 일부 요청이 실패했지만 충분한 댓글이 있어 분석을 계속했습니다.",
+    reason: "페이지 단위 댓글 수집 중 일부 요청은 실패했지만 충분한 댓글이 있어 분석을 계속했습니다.",
     nextActions: ["요청/분석 댓글 수 확인하기", "필요하면 다시 시도하기"],
   },
   LOW_SAMPLE_SIZE: {
@@ -116,10 +120,7 @@ export function getAppErrorMessage(code: AppErrorCode): AppErrorDisplayMessage {
   return ERROR_MESSAGES[code];
 }
 
-export function createAppError(
-  code: AppErrorCode,
-  technicalDetail?: string,
-): AppError {
+export function createAppError(code: AppErrorCode, technicalDetail?: string): AppError {
   const message = getAppErrorMessage(code);
 
   return {
