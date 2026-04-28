@@ -37,7 +37,10 @@
     {
       "step": 4,
       "name": "dashboard-ui",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-04-29T01:34:20+0900",
+      "summary": "Implemented dashboard UI components for analysis input, config status, progress, report display, errors, and recent reports with tests.",
+      "completed_at": "2026-04-29T01:39:29+0900"
     },
     {
       "step": 5,

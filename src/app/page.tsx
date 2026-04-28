@@ -1,13 +1,25 @@
-import { PlayCircle } from "lucide-react";
-import React from "react";
+"use client";
 
-const commentOptions = [
-  { value: 100, label: "100개", description: "빠른 요약" },
-  { value: 200, label: "200개", description: "균형" },
-  { value: 300, label: "300개", description: "더 넓은 표본" },
-] as const;
+import type { AnalysisState } from "@/types/analysis";
+import type { StoredReport } from "@/types/report";
+import React, { useState } from "react";
+
+import { AnalyzerForm } from "../components/AnalyzerForm";
+import { ConfigStatus } from "../components/ConfigStatus";
+import { ProgressSteps } from "../components/ProgressSteps";
+import { RecentReports } from "../components/RecentReports";
+import { ReportDashboard } from "../components/ReportDashboard";
 
 export default function Home() {
+  const [analysisState, setAnalysisState] = useState<AnalysisState>({ status: "idle" });
+  const [selectedReport, setSelectedReport] = useState<StoredReport | null>(null);
+  const [recentReports, setRecentReports] = useState<StoredReport[]>([]);
+
+  const youtubeApiKeyReady = Boolean(process.env.NEXT_PUBLIC_YOUTUBE_API_KEY);
+  const lmStudioBaseUrl =
+    process.env.NEXT_PUBLIC_LM_STUDIO_BASE_URL || "http://localhost:1234/v1";
+  const lmStudioModel = process.env.NEXT_PUBLIC_LM_STUDIO_MODEL;
+
   return (
     <main className="min-h-screen bg-[#0b0d10] px-4 py-6 text-zinc-50 sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-5">
@@ -25,89 +37,59 @@ export default function Home() {
           className="rounded-lg border border-[#2a3038] bg-[#161a1f] p-5"
         >
           <div className="mb-4 flex flex-col gap-2">
-            <h2
-              id="analysis-form-title"
-              className="text-base font-semibold text-zinc-100"
-            >
+            <h2 id="analysis-form-title" className="text-base font-semibold text-zinc-100">
               분석 준비
             </h2>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
-              <span>YouTube API 키: 확인 필요</span>
-              <span>LM Studio: 기본값 사용</span>
-              <span>모델명: 확인 필요</span>
-            </div>
+            <ConfigStatus
+              youtubeApiKeyReady={youtubeApiKeyReady}
+              lmStudioBaseUrl={lmStudioBaseUrl}
+              lmStudioModel={lmStudioModel}
+            />
           </div>
 
-          <form className="grid gap-4 lg:grid-cols-[1fr_auto_auto] lg:items-end">
-            <div className="space-y-2">
-              <label
-                htmlFor="youtube-url"
-                className="block text-sm font-medium text-zinc-300"
-              >
-                YouTube 영상 URL
-              </label>
-              <input
-                id="youtube-url"
-                type="url"
-                placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full rounded-md border border-[#2a3038] bg-[#111418] px-4 py-3 text-sm text-zinc-50 placeholder:text-zinc-500"
-              />
-            </div>
-
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-zinc-300">
-                댓글 수
-              </legend>
-              <div className="grid min-w-72 grid-cols-3 overflow-hidden rounded-md border border-[#2a3038]">
-                {commentOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className="flex cursor-pointer flex-col border-r border-[#2a3038] bg-[#111418] px-3 py-2 last:border-r-0 has-[:checked]:bg-zinc-50 has-[:checked]:text-zinc-950"
-                  >
-                    <input
-                      type="radio"
-                      name="comment-limit"
-                      value={option.value}
-                      defaultChecked={option.value === 100}
-                      className="sr-only"
-                    />
-                    <span className="text-sm font-semibold">
-                      {option.label}
-                    </span>
-                    <span className="text-xs text-zinc-500">
-                      {option.description}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <button
-              type="button"
-              disabled
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-zinc-700 px-5 py-3 text-sm font-medium text-zinc-400"
-            >
-              <PlayCircle className="h-4 w-4" aria-hidden="true" />
-              분석 시작
-            </button>
-          </form>
+          <AnalyzerForm
+            youtubeApiKeyReady={youtubeApiKeyReady}
+            isAnalyzing={analysisState.status !== "idle" && analysisState.status !== "completed"}
+            onAnalyze={({ limit }) => {
+              setAnalysisState({
+                status: "fetching-comments",
+                requestedCount: limit,
+                fetchedCount: 0,
+              });
+            }}
+          />
         </section>
 
-        <section
-          aria-labelledby="empty-report-title"
-          className="rounded-lg border border-[#2a3038] bg-[#161a1f] p-5"
-        >
-          <h2
-            id="empty-report-title"
-            className="text-base font-semibold text-zinc-100"
+        <ProgressSteps state={analysisState} />
+
+        {selectedReport ? (
+          <ReportDashboard report={selectedReport} />
+        ) : (
+          <section
+            aria-labelledby="empty-report-title"
+            className="rounded-lg border border-[#2a3038] bg-[#161a1f] p-5"
           >
-            아직 분석한 리포트가 없습니다.
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-            API 키를 설정한 뒤 YouTube URL을 입력하면 요청한 댓글 수만큼 수집을
-            시도하고, 결과 영역에 요약과 다음 액션을 먼저 보여줍니다.
-          </p>
-        </section>
+            <h2 id="empty-report-title" className="text-base font-semibold text-zinc-100">
+              아직 분석한 리포트가 없습니다.
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-300">
+              YouTube URL과 댓글 수를 선택하면 댓글 수집, 기초 감성 분류, 리포트 생성
+              단계를 이곳에서 이어서 보여줍니다.
+            </p>
+          </section>
+        )}
+
+        <RecentReports
+          reports={recentReports}
+          onRestore={(report) => {
+            setSelectedReport(report);
+            setRecentReports((reports) => [
+              report,
+              ...reports.filter((item) => item.id !== report.id),
+            ]);
+            setAnalysisState({ status: "completed", report });
+          }}
+        />
       </div>
     </main>
   );
