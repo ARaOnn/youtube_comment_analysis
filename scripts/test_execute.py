@@ -433,12 +433,14 @@ class TestInvokeCodex:
             output = executor._invoke_codex(step, preamble)
 
         cmd = mock_run.call_args[0][0]
-        assert cmd[:2] == ["codex", "exec"]
+        assert Path(cmd[0]).name in {"codex", "codex.cmd", "codex.exe"}
+        assert cmd[1] == "exec"
         assert "--dangerously-bypass-approvals-and-sandbox" in cmd
         assert "--json" in cmd
         assert "-C" in cmd
-        assert "PREAMBLE" in cmd[-1]
-        assert "UI를 구현하세요" in cmd[-1]
+        assert cmd[-1] == "-"
+        assert "PREAMBLE" in mock_run.call_args[1]["input"]
+        assert "UI를 구현하세요" in mock_run.call_args[1]["input"]
 
     def test_saves_output_json(self, executor):
         mock_result = MagicMock(returncode=0, stdout='{"ok": true}', stderr="")

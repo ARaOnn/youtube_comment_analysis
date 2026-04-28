@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 import types
+import shutil
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional
@@ -54,7 +55,7 @@ class StepExecutor:
     """Phase 디렉토리 안의 step들을 순차 실행하는 하네스."""
 
     MAX_RETRIES = 3
-    FEAT_MSG = "feat({phase}): step {num} — {name}"
+    FEAT_MSG = "feat({phase}): step {num} - {name}"
     CHORE_MSG = "chore({phase}): step {num} output"
     TZ = timezone(timedelta(hours=9))
 
@@ -226,6 +227,12 @@ class StepExecutor:
 
     # --- Codex 호출 ---
 
+    @staticmethod
+    def _codex_command() -> str:
+        if os.name == "nt":
+            return shutil.which("codex.cmd") or shutil.which("codex.exe") or "codex.cmd"
+        return shutil.which("codex") or "codex"
+
     def _invoke_codex(self, step: dict, preamble: str) -> dict:
         step_num, step_name = step["step"], step["name"]
         step_file = self._phase_dir / f"step{step_num}.md"
@@ -237,13 +244,14 @@ class StepExecutor:
         prompt = preamble + step_file.read_text(encoding="utf-8")
         result = subprocess.run(
             [
-                "codex", "exec",
+                self._codex_command(), "exec",
                 "--dangerously-bypass-approvals-and-sandbox",
                 "--json",
                 "-C", self._root,
-                prompt,
+                "-",
             ],
-            cwd=self._root, capture_output=True, text=True, timeout=1800,
+            cwd=self._root, input=prompt, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=1800,
         )
 
         if result.returncode != 0:
@@ -276,12 +284,12 @@ class StepExecutor:
         index = self._read_json(self._index_file)
         for s in reversed(index["steps"]):
             if s["status"] == "error":
-                print(f"\n  ✗ Step {s['step']} ({s['name']}) failed.")
+                print(f"\n  FAIL Step {s['step']} ({s['name']}) failed.")
                 print(f"  Error: {s.get('error_message', 'unknown')}")
                 print(f"  Fix and reset status to 'pending' to retry.")
                 sys.exit(1)
             if s["status"] == "blocked":
-                print(f"\n  ⏸ Step {s['step']} ({s['name']}) blocked.")
+                print(f"\n  BLOCKED Step {s['step']} ({s['name']}) blocked.")
                 print(f"  Reason: {s.get('blocked_reason', 'unknown')}")
                 print(f"  Resolve and reset status to 'pending' to retry.")
                 sys.exit(2)
@@ -325,7 +333,7 @@ class StepExecutor:
                         s["completed_at"] = ts
                 self._write_json(self._index_file, index)
                 self._commit_step(step_num, step_name)
-                print(f"  ✓ Step {step_num}: {step_name} [{elapsed}s]")
+                print(f"  OK Step {step_num}: {step_name} [{elapsed}s]")
                 return True
 
             if status == "blocked":
@@ -334,7 +342,7 @@ class StepExecutor:
                         s["blocked_at"] = ts
                 self._write_json(self._index_file, index)
                 reason = next((s.get("blocked_reason", "") for s in index["steps"] if s["step"] == step_num), "")
-                print(f"  ⏸ Step {step_num}: {step_name} blocked [{elapsed}s]")
+                print(f"  BLOCKED Step {step_num}: {step_name} [{elapsed}s]")
                 print(f"    Reason: {reason}")
                 self._update_top_index("blocked")
                 sys.exit(2)
@@ -351,7 +359,7 @@ class StepExecutor:
                         s.pop("error_message", None)
                 self._write_json(self._index_file, index)
                 prev_error = err_msg
-                print(f"  ↻ Step {step_num}: retry {attempt}/{self.MAX_RETRIES} — {err_msg}")
+                print(f"  RETRY Step {step_num}: retry {attempt}/{self.MAX_RETRIES} - {err_msg}")
             else:
                 for s in index["steps"]:
                     if s["step"] == step_num:
@@ -360,7 +368,7 @@ class StepExecutor:
                         s["failed_at"] = ts
                 self._write_json(self._index_file, index)
                 self._commit_step(step_num, step_name)
-                print(f"  ✗ Step {step_num}: {step_name} failed after {self.MAX_RETRIES} attempts [{elapsed}s]")
+                print(f"  FAIL Step {step_num}: {step_name} failed after {self.MAX_RETRIES} attempts [{elapsed}s]")
                 print(f"    Error: {err_msg}")
                 self._update_top_index("error")
                 sys.exit(1)
@@ -395,7 +403,7 @@ class StepExecutor:
             msg = f"chore({self._phase_name}): mark phase completed"
             r = self._run_git("commit", "-m", msg)
             if r.returncode == 0:
-                print(f"  ✓ {msg}")
+                print(f"  OK {msg}")
 
         if self._auto_push:
             branch = f"feat-{self._phase_name}"
@@ -403,7 +411,7 @@ class StepExecutor:
             if r.returncode != 0:
                 print(f"\n  ERROR: git push 실패: {r.stderr.strip()}")
                 sys.exit(1)
-            print(f"  ✓ Pushed to origin/{branch}")
+            print(f"  OK Pushed to origin/{branch}")
 
         print(f"\n{'='*60}")
         print(f"  Phase '{self._phase_name}' completed!")
