@@ -1,0 +1,39 @@
+{
+  "project": "YouTube Comment Insight",
+  "phase": "mvp",
+  "steps": [
+    {
+      "step": 0,
+      "name": "project-setup",
+      "status": "completed",
+      "started_at": "2026-04-29T01:13:56+0900",
+      "summary": "Next.js 정적 export 앱 골격과 테스트/스타일 도구 설정 완료"
+    },
+    {
+      "step": 1,
+      "name": "core-types-utils",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "external-services",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "analysis-engine",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "dashboard-ui",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "integration-polish",
+      "status": "pending"
+    }
+  ],
+  "created_at": "2026-04-29T01:13:56+0900"
+}
