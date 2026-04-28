@@ -6,6 +6,7 @@ const LM_STUDIO_TIMEOUT_MS = 60_000;
 
 type LmStudioChatCompletionResponse = {
   choices?: Array<{
+    finish_reason?: string;
     message?: {
       content?: string;
     };
@@ -38,14 +39,14 @@ export async function generateInsightReport(
       },
       body: JSON.stringify({
         model,
-        temperature: 0.3,
-        max_tokens: 1600,
+        temperature: 0.2,
+        max_tokens: 4096,
         stream: false,
         messages: [
           {
             role: "system",
             content:
-              "You write Korean creator-coach reports from YouTube comment analysis. Return only a JSON object matching the requested schema.",
+              "You write concise Korean creator-coach reports from YouTube comment analysis. Return a valid JSON object only. Do not wrap it in markdown fences.",
           },
           {
             role: "user",
@@ -61,10 +62,15 @@ export async function generateInsightReport(
     }
 
     const body = (await response.json()) as LmStudioChatCompletionResponse;
-    const content = body.choices?.[0]?.message?.content;
+    const choice = body.choices?.[0];
+    const content = choice?.message?.content;
 
     if (!content) {
       throw createAppError("LM_STUDIO_BAD_RESPONSE", "Missing assistant content");
+    }
+
+    if (choice.finish_reason === "length") {
+      throw createAppError("LM_STUDIO_BAD_RESPONSE", "Assistant response was truncated");
     }
 
     return parseInsightReport(content);
@@ -93,7 +99,7 @@ export async function generateInsightReport(
 
 function parseInsightReport(content: string): InsightReport {
   try {
-    const parsed = JSON.parse(stripJsonFence(content)) as InsightReport;
+    const parsed = JSON.parse(extractJsonObject(content)) as InsightReport;
     assertInsightReport(parsed);
     return parsed;
   } catch (error) {
@@ -104,10 +110,62 @@ function parseInsightReport(content: string): InsightReport {
   }
 }
 
-function stripJsonFence(content: string): string {
+function extractJsonObject(content: string): string {
   const trimmed = content.trim();
-  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenced?.[1]?.trim() ?? trimmed;
+  const unfenced = stripJsonFence(trimmed);
+  const start = unfenced.indexOf("{");
+
+  if (start === -1) {
+    return unfenced;
+  }
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let index = start; index < unfenced.length; index += 1) {
+    const char = unfenced[index];
+
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+
+    if (char === "\\") {
+      escaped = true;
+      continue;
+    }
+
+    if (char === '"') {
+      inString = !inString;
+      continue;
+    }
+
+    if (inString) {
+      continue;
+    }
+
+    if (char === "{") {
+      depth += 1;
+    }
+
+    if (char === "}") {
+      depth -= 1;
+
+      if (depth === 0) {
+        return unfenced.slice(start, index + 1);
+      }
+    }
+  }
+
+  return unfenced.slice(start);
+}
+
+function stripJsonFence(content: string): string {
+  return content
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
 }
 
 function assertInsightReport(report: InsightReport): asserts report is InsightReport {

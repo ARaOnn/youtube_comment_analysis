@@ -23,6 +23,8 @@ export function buildReportPrompt({
 
   return [
     "YouTube 댓글 분석 리포트를 한국어 크리에이터 코치톤으로 작성하세요.",
+    "각 배열은 최대 3개 항목, 각 항목은 80자 이내로 작성하세요.",
+    "overallSummary와 audienceMood는 각각 180자 이내로 작성하세요.",
     "",
     "반드시 지킬 규칙:",
     "- 댓글 작성자의 개인정보를 추론하지 마세요.",
@@ -30,7 +32,7 @@ export function buildReportPrompt({
     "- 채널 규모, 수익, 시청자 인구통계는 댓글에 명시되지 않으면 언급하지 마세요.",
     "- 악성 댓글이나 강한 표현 몇 개를 전체 여론처럼 과대대표하지 마세요.",
     "- 결과는 단정적 판단이 아니라 댓글 표본 기반의 개선 참고로 표현하세요.",
-    "- 응답은 설명 없이 JSON 객체만 반환하세요.",
+    "- 응답은 설명, markdown, 코드펜스 없이 JSON 객체만 반환하세요.",
     "",
     "JSON schema:",
     JSON.stringify(

@@ -60,6 +60,32 @@ describe("generateInsightReport", () => {
     expect(result).toEqual(report);
   });
 
+  it("parses a JSON report wrapped in a markdown fence", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockImplementationOnce(() =>
+      mockJsonResponse({
+        choices: [{ message: { content: `\`\`\`json\n${JSON.stringify(report)}\n\`\`\`` } }],
+      }),
+    );
+
+    const result = await generateInsightReport("통계와 댓글 샘플");
+
+    expect(result).toEqual(report);
+  });
+
+  it("parses the first complete JSON object when extra text is present", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockImplementationOnce(() =>
+      mockJsonResponse({
+        choices: [{ message: { content: `결과입니다.\n${JSON.stringify(report)}\n감사합니다.` } }],
+      }),
+    );
+
+    const result = await generateInsightReport("통계와 댓글 샘플");
+
+    expect(result).toEqual(report);
+  });
+
   it("returns a typed error when the model name is missing", async () => {
     process.env.NEXT_PUBLIC_LM_STUDIO_MODEL = "";
 
@@ -104,6 +130,19 @@ describe("generateInsightReport", () => {
     fetchMock.mockImplementationOnce(() =>
       mockJsonResponse({
         choices: [{ message: { content: "not json" } }],
+      }),
+    );
+
+    await expect(generateInsightReport("prompt")).rejects.toMatchObject({
+      code: "LM_STUDIO_BAD_RESPONSE",
+    });
+  });
+
+  it("returns a bad response error when LM Studio truncates the report", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockImplementationOnce(() =>
+      mockJsonResponse({
+        choices: [{ finish_reason: "length", message: { content: JSON.stringify(report) } }],
       }),
     );
 
